@@ -218,4 +218,9 @@ public class AssignedSiteVersion: PnBase
     
     public int? WorkingTimeRuleSetId { get; set; }
     public int? PayRuleSetId { get; set; }
+
+    /// <summary>
+    /// INTECT UserEmploymentId used when transferring payroll lines for this site.
+    /// </summary>
+    public int? IntectUserEmploymentId { get; set; }
 }
