@@ -34,7 +34,7 @@ namespace Microting.TimePlanningBase.Tests;
 [TestFixture]
 public class PayrollTransferLineUTest : DbTestFixture
 {
-    private async Task<PlanRegistration> CreateRegistration()
+    private async Task<PlanRegistration> CreatePlanRegistrationAsync()
     {
         var pr = new PlanRegistration
         {
@@ -48,11 +48,11 @@ public class PayrollTransferLineUTest : DbTestFixture
         return pr;
     }
 
-    private static PayrollTransferLine NewLine(int prId, int system) => new()
+    private static PayrollTransferLine BuildLine(int planRegistrationId, int payrollSystem) => new()
     {
-        PlanRegistrationId = prId,
+        PlanRegistrationId = planRegistrationId,
         PayCode = "NORMAL",
-        PayrollSystem = system,
+        PayrollSystem = payrollSystem,
         ExternalRecordId = "98765",
         HoursInSecondsSent = 27000,
         EntryDate = new DateTime(2026, 12, 1),
@@ -60,10 +60,10 @@ public class PayrollTransferLineUTest : DbTestFixture
     };
 
     [Test]
-    public async Task Create_PersistsAllFieldsAndOneVersion()
+    public async Task PayrollTransferLine_Create_DoesCreate()
     {
-        var pr = await CreateRegistration();
-        var line = NewLine(pr.Id, 3);
+        var pr = await CreatePlanRegistrationAsync();
+        var line = BuildLine(pr.Id, 3);
         line.TransferredAt = new DateTime(2026, 12, 2, 10, 0, 0);
         await line.Create(DbContext).ConfigureAwait(false);
 
@@ -87,16 +87,16 @@ public class PayrollTransferLineUTest : DbTestFixture
     }
 
     [Test]
-    public async Task DuplicateKey_Throws()
+    public async Task PayrollTransferLine_DuplicateKey_Throws()
     {
-        var pr = await CreateRegistration();
-        await NewLine(pr.Id, 3).Create(DbContext).ConfigureAwait(false);
+        var pr = await CreatePlanRegistrationAsync();
+        await BuildLine(pr.Id, 3).Create(DbContext).ConfigureAwait(false);
 
         Assert.ThrowsAsync<DbUpdateException>(async () =>
-            await NewLine(pr.Id, 3).Create(DbContext).ConfigureAwait(false));
+            await BuildLine(pr.Id, 3).Create(DbContext).ConfigureAwait(false));
 
         DbContext.ChangeTracker.Clear();
-        await NewLine(pr.Id, 1).Create(DbContext).ConfigureAwait(false);
+        await BuildLine(pr.Id, 1).Create(DbContext).ConfigureAwait(false);
         Assert.That(DbContext.PayrollTransferLines.AsNoTracking().Count(), Is.EqualTo(2));
     }
 }

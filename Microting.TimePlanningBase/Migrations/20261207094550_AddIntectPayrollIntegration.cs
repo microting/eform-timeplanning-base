@@ -7,7 +7,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace Microting.TimePlanningBase.Migrations;
 
 /// <inheritdoc />
-public partial class _20261207094550_AddIntectPayrollIntegration : Migration
+public partial class AddIntectPayrollIntegration : Migration
 {
     /// <inheritdoc />
     protected override void Up(MigrationBuilder migrationBuilder)

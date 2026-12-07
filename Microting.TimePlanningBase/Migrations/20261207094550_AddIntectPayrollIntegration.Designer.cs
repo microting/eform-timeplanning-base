@@ -13,7 +13,7 @@ namespace Microting.TimePlanningBase.Migrations;
 
 [DbContext(typeof(TimePlanningPnDbContext))]
 [Migration("20261207094550_AddIntectPayrollIntegration")]
-partial class _20261207094550_AddIntectPayrollIntegration
+partial class AddIntectPayrollIntegration
 {
     /// <inheritdoc />
     protected override void BuildTargetModel(ModelBuilder modelBuilder)
