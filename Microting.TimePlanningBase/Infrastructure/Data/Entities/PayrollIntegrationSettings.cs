@@ -27,7 +27,7 @@ namespace Microting.TimePlanningBase.Infrastructure.Data.Entities;
 public class PayrollIntegrationSettings : PnBase
 {
     /// <summary>
-    /// 0 = None, 1 = DanLon, 2 = DataLon
+    /// 0 = None, 1 = DanLon, 2 = DataLon, 3 = Intect
     /// </summary>
     public int PayrollSystem { get; set; }
 
@@ -42,12 +42,17 @@ public class PayrollIntegrationSettings : PnBase
     public string? ApiBaseUrl { get; set; }
 
     /// <summary>
-    /// For future API authentication.
+    /// API username (INTECT: e-mail/username)
     /// </summary>
     public string? ApiKey { get; set; }
 
     /// <summary>
-    /// For future API authentication (encrypted at rest).
+    /// API password. Stored as plain text; never returned to clients.
     /// </summary>
     public string? ApiSecret { get; set; }
+
+    /// <summary>
+    /// External company id at the payroll system (INTECT CompanyId).
+    /// </summary>
+    public int? ExternalCompanyId { get; set; }
 }

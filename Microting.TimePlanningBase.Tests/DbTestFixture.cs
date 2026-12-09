@@ -143,6 +143,8 @@ namespace Microting.TimePlanningBase.Tests
                 "AssignedSiteRuleSetAssignments",
                 "PayrollIntegrationSettings",
                 "PayrollIntegrationSettingsVersions",
+                "PayrollTransferLines",
+                "PayrollTransferLineVersions",
             };
 
             var firstRunNotDone = true;

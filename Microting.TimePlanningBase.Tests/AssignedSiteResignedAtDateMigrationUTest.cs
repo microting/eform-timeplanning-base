@@ -23,13 +23,14 @@ SOFTWARE.
 */
 
 using System;
+using System.Collections.Generic;
+using System.Data.Common;
 using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Migrations;
 using Microting.TimePlanningBase.Infrastructure.Data;
-using Microting.TimePlanningBase.Infrastructure.Data.Entities;
 using Microting.TimePlanningBase.Infrastructure.Data.Factories;
 using NUnit.Framework;
 
@@ -40,6 +41,11 @@ namespace Microting.TimePlanningBase.Tests;
 /// DbTestFixture migrates an empty database, so the migration's cleanup (Up)
 /// and NULL backfill (Down) would otherwise match zero rows.
 /// Uses its own database so it cannot race DbTestFixture's EnsureDeleted.
+///
+/// Rows are seeded and read with raw SQL, never through the EF model: the
+/// database sits at an older migration here, and later migrations add columns
+/// to AssignedSites (e.g. IntectUserEmploymentId) that the current model would
+/// reference and the older schema does not have.
 /// </summary>
 [TestFixture]
 public class AssignedSiteResignedAtDateMigrationUTest
@@ -80,10 +86,8 @@ public class AssignedSiteResignedAtDateMigrationUTest
     {
         // Arrange - the old NOT NULL schema, where every site carries a date.
         await MigrateToAsync(PreviousMigration).ConfigureAwait(false);
-        await new AssignedSite { SiteId = 1, ResignedAtDate = Placeholder }
-            .Create(_dbContext).ConfigureAwait(false);
-        await new AssignedSite { SiteId = 2, Resigned = true, ResignedAtDate = ResignedOn }
-            .Create(_dbContext).ConfigureAwait(false);
+        await SeedSiteAsync(1, resigned: false, Placeholder).ConfigureAwait(false);
+        await SeedSiteAsync(2, resigned: true, ResignedOn).ConfigureAwait(false);
 
         // Act
         await MigrateToAsync(MigrationUnderTest).ConfigureAwait(false);
@@ -106,10 +110,8 @@ public class AssignedSiteResignedAtDateMigrationUTest
     {
         // Arrange
         await MigrateToAsync(MigrationUnderTest).ConfigureAwait(false);
-        await new AssignedSite { SiteId = 1 }
-            .Create(_dbContext).ConfigureAwait(false);
-        await new AssignedSite { SiteId = 2, Resigned = true, ResignedAtDate = ResignedOn }
-            .Create(_dbContext).ConfigureAwait(false);
+        await SeedSiteAsync(1, resigned: false, null).ConfigureAwait(false);
+        await SeedSiteAsync(2, resigned: true, ResignedOn).ConfigureAwait(false);
 
         // Act
         await MigrateToAsync(PreviousMigration).ConfigureAwait(false);
@@ -134,26 +136,126 @@ public class AssignedSiteResignedAtDateMigrationUTest
     private Task MigrateToAsync(string targetMigration) =>
         _dbContext.GetService<IMigrator>().MigrateAsync(targetMigration);
 
-    private Task<DateTime?[]> SiteDatesAsync() =>
-        _dbContext.AssignedSites.AsNoTracking()
-            .OrderBy(x => x.SiteId).Select(x => x.ResignedAtDate).ToArrayAsync();
+    private Task<DateTime?[]> SiteDatesAsync() => ResignedAtDatesAsync("AssignedSites");
 
-    private Task<DateTime?[]> VersionDatesAsync() =>
-        _dbContext.AssignedSiteVersions.AsNoTracking()
-            .OrderBy(x => x.SiteId).Select(x => x.ResignedAtDate).ToArrayAsync();
+    private Task<DateTime?[]> VersionDatesAsync() => ResignedAtDatesAsync("AssignedSiteVersions");
 
-    private async Task<bool> IsNullableAsync(string table)
+    /// Mirrors what PnBase.Create writes: the AssignedSites row plus its first
+    /// AssignedSiteVersions row pointing back at it.
+    private Task SeedSiteAsync(int siteId, bool resigned, DateTime? resignedAtDate) =>
+        WithCommandAsync(async command =>
+        {
+            var now = DateTime.UtcNow;
+            var values = new Dictionary<string, object>
+            {
+                ["SiteId"] = siteId,
+                ["Resigned"] = resigned,
+                ["ResignedAtDate"] = resignedAtDate,
+                ["CreatedAt"] = now,
+                ["UpdatedAt"] = now,
+                ["Version"] = 1,
+                ["WorkflowState"] = "created"
+            };
+            await InsertAsync(command, "AssignedSites", values).ConfigureAwait(false);
+
+            command.CommandText = "SELECT LAST_INSERT_ID();";
+            command.Parameters.Clear();
+            values["AssignedSiteId"] = Convert.ToInt32(await command.ExecuteScalarAsync().ConfigureAwait(false));
+            await InsertAsync(command, "AssignedSiteVersions", values).ConfigureAwait(false);
+        });
+
+    /// Inserts the given values, plus a zero/empty value for every other
+    /// NOT NULL column without a default that exists at the current schema
+    /// (EF would have written its CLR default there). Column names come from
+    /// information_schema; all values are passed as parameters.
+    private static async Task InsertAsync(DbCommand command, string table, Dictionary<string, object> values)
+    {
+        command.Parameters.Clear();
+        command.CommandText =
+            "SELECT COLUMN_NAME, DATA_TYPE FROM information_schema.COLUMNS " +
+            "WHERE table_schema = DATABASE() AND table_name = @table " +
+            "AND IS_NULLABLE = 'NO' AND COLUMN_DEFAULT IS NULL AND EXTRA NOT LIKE '%auto_increment%';";
+        AddParameter(command, "@table", table);
+
+        var row = new Dictionary<string, object>(values);
+        await using (var reader = await command.ExecuteReaderAsync().ConfigureAwait(false))
+        {
+            while (await reader.ReadAsync().ConfigureAwait(false))
+            {
+                var column = reader.GetString(0);
+                if (!row.ContainsKey(column))
+                {
+                    row[column] = reader.GetString(1) switch
+                    {
+                        "char" or "varchar" or "text" or "longtext" => "",
+                        "datetime" or "date" or "timestamp" => Placeholder,
+                        _ => 0
+                    };
+                }
+            }
+        }
+
+        var columns = row.Keys.ToList();
+        command.Parameters.Clear();
+        command.CommandText =
+            "INSERT INTO `" + table + "` (" + string.Join(", ", columns.Select(c => "`" + c + "`")) + ") " +
+            "VALUES (" + string.Join(", ", columns.Select((_, i) => "@p" + i)) + ");";
+        for (var i = 0; i < columns.Count; i++)
+        {
+            AddParameter(command, "@p" + i, row[columns[i]]);
+        }
+
+        await command.ExecuteNonQueryAsync().ConfigureAwait(false);
+    }
+
+    private Task<DateTime?[]> ResignedAtDatesAsync(string table) =>
+        WithCommandAsync(async command =>
+        {
+            command.CommandText = "SELECT ResignedAtDate FROM `" + table + "` ORDER BY SiteId;";
+            var dates = new List<DateTime?>();
+            await using var reader = await command.ExecuteReaderAsync().ConfigureAwait(false);
+            while (await reader.ReadAsync().ConfigureAwait(false))
+            {
+                dates.Add(reader.IsDBNull(0) ? null : reader.GetDateTime(0));
+            }
+
+            return dates.ToArray();
+        });
+
+    private Task<bool> IsNullableAsync(string table) =>
+        WithCommandAsync(async command =>
+        {
+            command.CommandText =
+                "SELECT IS_NULLABLE FROM information_schema.COLUMNS " +
+                "WHERE table_schema = DATABASE() AND table_name = @table " +
+                "AND column_name = 'ResignedAtDate';";
+            AddParameter(command, "@table", table);
+            return (string)await command.ExecuteScalarAsync().ConfigureAwait(false) == "YES";
+        });
+
+    private static void AddParameter(DbCommand command, string name, object value)
+    {
+        var parameter = command.CreateParameter();
+        parameter.ParameterName = name;
+        parameter.Value = value ?? DBNull.Value;
+        command.Parameters.Add(parameter);
+    }
+
+    private Task WithCommandAsync(Func<DbCommand, Task> action) =>
+        WithCommandAsync(async command =>
+        {
+            await action(command).ConfigureAwait(false);
+            return true;
+        });
+
+    private async Task<T> WithCommandAsync<T>(Func<DbCommand, Task<T>> action)
     {
         var connection = _dbContext.Database.GetDbConnection();
         await _dbContext.Database.OpenConnectionAsync().ConfigureAwait(false);
         try
         {
             await using var command = connection.CreateCommand();
-            command.CommandText =
-                "SELECT IS_NULLABLE FROM information_schema.COLUMNS " +
-                "WHERE table_schema = DATABASE() AND table_name = '" + table + "' " +
-                "AND column_name = 'ResignedAtDate';";
-            return (string)await command.ExecuteScalarAsync().ConfigureAwait(false) == "YES";
+            return await action(command).ConfigureAwait(false);
         }
         finally
         {

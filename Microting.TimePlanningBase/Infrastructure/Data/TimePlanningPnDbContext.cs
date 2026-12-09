@@ -93,6 +93,8 @@ namespace Microting.TimePlanningBase.Infrastructure.Data
         public DbSet<AssignedSiteRuleSetAssignmentsVersion> AssignedSiteRuleSetAssignmentsVersions { get; set; }
         public DbSet<PayrollIntegrationSettings> PayrollIntegrationSettings { get; set; }
         public DbSet<PayrollIntegrationSettingsVersion> PayrollIntegrationSettingsVersions { get; set; }
+        public DbSet<PayrollTransferLine> PayrollTransferLines { get; set; }
+        public DbSet<PayrollTransferLineVersion> PayrollTransferLineVersions { get; set; }
         public DbSet<DeviceToken> DeviceTokens { get; set; }
         public DbSet<DeviceTokenVersion> DeviceTokenVersions { get; set; }
         public DbSet<PlanPattern> PlanPatterns { get; set; }
@@ -125,6 +127,11 @@ namespace Microting.TimePlanningBase.Infrastructure.Data
             // Configure unique index for PlanRegistrationPayLine (PlanRegistrationId, PayCode)
             modelBuilder.Entity<PlanRegistrationPayLine>()
                 .HasIndex(p => new { p.PlanRegistrationId, p.PayCode })
+                .IsUnique();
+
+            // Unique index for PayrollTransferLine (PlanRegistrationId, PayCode, PayrollSystem)
+            modelBuilder.Entity<PayrollTransferLine>()
+                .HasIndex(p => new { p.PlanRegistrationId, p.PayCode, p.PayrollSystem })
                 .IsUnique();
 
             // Configure index for PlanRegistrationContentHandoverRequest (ToSdkSitId, Status, Date) - receiver inbox

@@ -221,4 +221,9 @@ public class AssignedSite: PnBase
     
     public int? PayRuleSetId { get; set; }
     public virtual PayRuleSet PayRuleSet { get; set; }
+
+    /// <summary>
+    /// INTECT UserEmploymentId used when transferring payroll lines for this site.
+    /// </summary>
+    public int? IntectUserEmploymentId { get; set; }
 }
