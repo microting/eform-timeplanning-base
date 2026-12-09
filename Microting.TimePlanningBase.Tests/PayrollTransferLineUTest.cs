@@ -99,4 +99,31 @@ public class PayrollTransferLineUTest : DbTestFixture
         await BuildLine(pr.Id, 1).Create(DbContext).ConfigureAwait(false);
         Assert.That(DbContext.PayrollTransferLines.AsNoTracking().Count(), Is.EqualTo(2));
     }
+
+    [Test]
+    public async Task PayrollTransferLine_NullPayCode_Throws()
+    {
+        var pr = await CreatePlanRegistrationAsync();
+        var line = BuildLine(pr.Id, 3);
+        line.PayCode = null;
+
+        Assert.ThrowsAsync<DbUpdateException>(async () =>
+            await line.Create(DbContext).ConfigureAwait(false));
+    }
+
+    [Test]
+    public async Task PayrollTransferLine_PayCode255Chars_Saves()
+    {
+        var pr = await CreatePlanRegistrationAsync();
+        var payCode = new string('P', 255);
+        var line = BuildLine(pr.Id, 3);
+        line.PayCode = payCode;
+        await line.Create(DbContext).ConfigureAwait(false);
+
+        var lines = DbContext.PayrollTransferLines.AsNoTracking().ToList();
+        var versions = DbContext.PayrollTransferLineVersions.AsNoTracking().ToList();
+        Assert.That(lines.Count, Is.EqualTo(1));
+        Assert.That(lines[0].PayCode, Is.EqualTo(payCode));
+        Assert.That(versions[0].PayCode, Is.EqualTo(payCode));
+    }
 }

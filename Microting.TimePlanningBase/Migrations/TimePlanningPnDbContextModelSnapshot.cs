@@ -16,7 +16,7 @@ partial class TimePlanningPnDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261207094550_AddIntectPayrollIntegration";
+    public override string LastMigrationId => "20261209054339_AddIntectPayrollIntegration";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -2651,8 +2651,9 @@ partial class TimePlanningPnDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("int");
 
                 b.Property<string>("PayCode")
-                    .HasMaxLength(50)
-                    .HasColumnType("varchar(50)");
+                    .IsRequired()
+                    .HasMaxLength(255)
+                    .HasColumnType("varchar(255)");
 
                 b.Property<int>("PayrollSystem")
                     .HasColumnType("int");
@@ -2714,8 +2715,9 @@ partial class TimePlanningPnDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("int");
 
                 b.Property<string>("PayCode")
-                    .HasMaxLength(50)
-                    .HasColumnType("varchar(50)");
+                    .IsRequired()
+                    .HasMaxLength(255)
+                    .HasColumnType("varchar(255)");
 
                 b.Property<int>("PayrollSystem")
                     .HasColumnType("int");

@@ -23,6 +23,7 @@ SOFTWARE.
 */
 
 using System;
+using System.ComponentModel.DataAnnotations;
 
 namespace Microting.TimePlanningBase.Infrastructure.Data.Entities;
 
@@ -30,7 +31,8 @@ public class PayrollTransferLine : PnBase
 {
     public int PlanRegistrationId { get; set; }
 
-    [System.ComponentModel.DataAnnotations.MaxLength(50)]
+    [Required]
+    [MaxLength(255)]
     public string PayCode { get; set; }
 
     public int PayrollSystem { get; set; }

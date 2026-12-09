@@ -43,7 +43,7 @@ public partial class AddIntectPayrollIntegration : Migration
                 Id = table.Column<int>(type: "int", nullable: false)
                     .Annotation("MySql:ValueGenerationStrategy", MySqlValueGenerationStrategy.IdentityColumn),
                 PlanRegistrationId = table.Column<int>(type: "int", nullable: false),
-                PayCode = table.Column<string>(type: "varchar(50)", maxLength: 50, nullable: true)
+                PayCode = table.Column<string>(type: "varchar(255)", maxLength: 255, nullable: false)
                     .Annotation("MySql:CharSet", "utf8mb4"),
                 PayrollSystem = table.Column<int>(type: "int", nullable: false),
                 ExternalRecordId = table.Column<string>(type: "longtext", nullable: true)
@@ -76,7 +76,7 @@ public partial class AddIntectPayrollIntegration : Migration
                     .Annotation("MySql:ValueGenerationStrategy", MySqlValueGenerationStrategy.IdentityColumn),
                 PayrollTransferLineId = table.Column<int>(type: "int", nullable: false),
                 PlanRegistrationId = table.Column<int>(type: "int", nullable: false),
-                PayCode = table.Column<string>(type: "varchar(50)", maxLength: 50, nullable: true)
+                PayCode = table.Column<string>(type: "varchar(255)", maxLength: 255, nullable: false)
                     .Annotation("MySql:CharSet", "utf8mb4"),
                 PayrollSystem = table.Column<int>(type: "int", nullable: false),
                 ExternalRecordId = table.Column<string>(type: "longtext", nullable: true)

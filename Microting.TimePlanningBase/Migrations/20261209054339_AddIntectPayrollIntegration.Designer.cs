@@ -12,7 +12,7 @@ using Microting.TimePlanningBase.Infrastructure.Data;
 namespace Microting.TimePlanningBase.Migrations;
 
 [DbContext(typeof(TimePlanningPnDbContext))]
-[Migration("20261207094550_AddIntectPayrollIntegration")]
+[Migration("20261209054339_AddIntectPayrollIntegration")]
 partial class AddIntectPayrollIntegration
 {
     /// <inheritdoc />
@@ -2649,8 +2649,9 @@ partial class AddIntectPayrollIntegration
                     .HasColumnType("int");
 
                 b.Property<string>("PayCode")
-                    .HasMaxLength(50)
-                    .HasColumnType("varchar(50)");
+                    .IsRequired()
+                    .HasMaxLength(255)
+                    .HasColumnType("varchar(255)");
 
                 b.Property<int>("PayrollSystem")
                     .HasColumnType("int");
@@ -2712,8 +2713,9 @@ partial class AddIntectPayrollIntegration
                     .HasColumnType("int");
 
                 b.Property<string>("PayCode")
-                    .HasMaxLength(50)
-                    .HasColumnType("varchar(50)");
+                    .IsRequired()
+                    .HasMaxLength(255)
+                    .HasColumnType("varchar(255)");
 
                 b.Property<int>("PayrollSystem")
                     .HasColumnType("int");
