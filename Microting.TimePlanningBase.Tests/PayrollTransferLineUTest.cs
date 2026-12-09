@@ -92,11 +92,19 @@ public class PayrollTransferLineUTest : DbTestFixture
         var pr = await CreatePlanRegistrationAsync();
         await BuildLine(pr.Id, 3).Create(DbContext).ConfigureAwait(false);
 
-        Assert.ThrowsAsync<DbUpdateException>(async () =>
+        // Ends at the throw: a context is not reused after a failed SaveChanges
+        // (production uses a fresh context per request).
+        await Assert.ThrowsAsync<DbUpdateException>(async () =>
             await BuildLine(pr.Id, 3).Create(DbContext).ConfigureAwait(false));
+    }
 
-        DbContext.ChangeTracker.Clear();
+    [Test]
+    public async Task PayrollTransferLine_SameKeyDifferentPayrollSystem_DoesCreate()
+    {
+        var pr = await CreatePlanRegistrationAsync();
+        await BuildLine(pr.Id, 3).Create(DbContext).ConfigureAwait(false);
         await BuildLine(pr.Id, 1).Create(DbContext).ConfigureAwait(false);
+
         Assert.That(DbContext.PayrollTransferLines.AsNoTracking().Count(), Is.EqualTo(2));
     }
 
@@ -107,7 +115,7 @@ public class PayrollTransferLineUTest : DbTestFixture
         var line = BuildLine(pr.Id, 3);
         line.PayCode = null;
 
-        Assert.ThrowsAsync<DbUpdateException>(async () =>
+        await Assert.ThrowsAsync<DbUpdateException>(async () =>
             await line.Create(DbContext).ConfigureAwait(false));
     }
 
