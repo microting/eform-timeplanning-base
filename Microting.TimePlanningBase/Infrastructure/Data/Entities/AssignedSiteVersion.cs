@@ -23,6 +23,7 @@ SOFTWARE.
 */
 
 using System;
+using System.ComponentModel.DataAnnotations;
 
 namespace Microting.TimePlanningBase.Infrastructure.Data.Entities;
 
@@ -223,4 +224,16 @@ public class AssignedSiteVersion: PnBase
     /// INTECT UserEmploymentId used when transferring payroll lines for this site.
     /// </summary>
     public int? IntectUserEmploymentId { get; set; }
+
+    /// <summary>
+    /// DataLøn employee number used when pushing payroll for this site.
+    /// </summary>
+    [MaxLength(64)]
+    public string? DataLonEmployeeId { get; set; }
+
+    /// <summary>
+    /// Danløn employee number used when pushing payroll for this site.
+    /// </summary>
+    [MaxLength(64)]
+    public string? DanLonEmployeeId { get; set; }
 }
