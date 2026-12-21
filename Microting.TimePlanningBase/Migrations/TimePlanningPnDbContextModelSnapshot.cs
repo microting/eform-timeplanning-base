@@ -16,7 +16,7 @@ partial class TimePlanningPnDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261209054339_AddIntectPayrollIntegration";
+    public override string LastMigrationId => "20261221051559_AddDataLonDanLonPayroll";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -373,6 +373,14 @@ partial class TimePlanningPnDbContextModelSnapshot : ModelSnapshot
 
                 b.Property<int>("CreatedByUserId")
                     .HasColumnType("int");
+
+                b.Property<string>("DanLonEmployeeId")
+                    .HasMaxLength(64)
+                    .HasColumnType("varchar(64)");
+
+                b.Property<string>("DataLonEmployeeId")
+                    .HasMaxLength(64)
+                    .HasColumnType("varchar(64)");
 
                 b.Property<int>("DaysBackInTimeAllowedEditing")
                     .HasColumnType("int");
@@ -1096,6 +1104,14 @@ partial class TimePlanningPnDbContextModelSnapshot : ModelSnapshot
 
                 b.Property<int>("CreatedByUserId")
                     .HasColumnType("int");
+
+                b.Property<string>("DanLonEmployeeId")
+                    .HasMaxLength(64)
+                    .HasColumnType("varchar(64)");
+
+                b.Property<string>("DataLonEmployeeId")
+                    .HasMaxLength(64)
+                    .HasColumnType("varchar(64)");
 
                 b.Property<int>("DaysBackInTimeAllowedEditing")
                     .HasColumnType("int");
@@ -2550,14 +2566,30 @@ partial class TimePlanningPnDbContextModelSnapshot : ModelSnapshot
                 b.Property<int?>("ExternalCompanyId")
                     .HasColumnType("int");
 
+                b.Property<string>("ExternalCompanyRef")
+                    .HasMaxLength(64)
+                    .HasColumnType("varchar(64)");
+
+                b.Property<string>("OtherAbsencePayrollCode")
+                    .HasMaxLength(64)
+                    .HasColumnType("varchar(64)");
+
                 b.Property<int>("PayrollSystem")
                     .HasColumnType("int");
+
+                b.Property<string>("SickPayrollCode")
+                    .HasMaxLength(64)
+                    .HasColumnType("varchar(64)");
 
                 b.Property<DateTime?>("UpdatedAt")
                     .HasColumnType("datetime(6)");
 
                 b.Property<int>("UpdatedByUserId")
                     .HasColumnType("int");
+
+                b.Property<string>("VacationPayrollCode")
+                    .HasMaxLength(64)
+                    .HasColumnType("varchar(64)");
 
                 b.Property<int>("Version")
                     .HasColumnType("int");
@@ -2600,17 +2632,33 @@ partial class TimePlanningPnDbContextModelSnapshot : ModelSnapshot
                 b.Property<int?>("ExternalCompanyId")
                     .HasColumnType("int");
 
+                b.Property<string>("ExternalCompanyRef")
+                    .HasMaxLength(64)
+                    .HasColumnType("varchar(64)");
+
+                b.Property<string>("OtherAbsencePayrollCode")
+                    .HasMaxLength(64)
+                    .HasColumnType("varchar(64)");
+
                 b.Property<int>("PayrollIntegrationSettingsId")
                     .HasColumnType("int");
 
                 b.Property<int>("PayrollSystem")
                     .HasColumnType("int");
 
+                b.Property<string>("SickPayrollCode")
+                    .HasMaxLength(64)
+                    .HasColumnType("varchar(64)");
+
                 b.Property<DateTime?>("UpdatedAt")
                     .HasColumnType("datetime(6)");
 
                 b.Property<int>("UpdatedByUserId")
                     .HasColumnType("int");
+
+                b.Property<string>("VacationPayrollCode")
+                    .HasMaxLength(64)
+                    .HasColumnType("varchar(64)");
 
                 b.Property<int>("Version")
                     .HasColumnType("int");

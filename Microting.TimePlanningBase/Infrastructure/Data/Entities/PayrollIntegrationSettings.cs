@@ -22,6 +22,8 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 */
 
+using System.ComponentModel.DataAnnotations;
+
 namespace Microting.TimePlanningBase.Infrastructure.Data.Entities;
 
 public class PayrollIntegrationSettings : PnBase
@@ -55,4 +57,28 @@ public class PayrollIntegrationSettings : PnBase
     /// External company id at the payroll system (INTECT CompanyId).
     /// </summary>
     public int? ExternalCompanyId { get; set; }
+
+    /// <summary>
+    /// External company reference at the payroll system (DataLøn/Danløn).
+    /// </summary>
+    [MaxLength(64)]
+    public string? ExternalCompanyRef { get; set; }
+
+    /// <summary>
+    /// Payroll-system code (lønart) used for vacation absence.
+    /// </summary>
+    [MaxLength(64)]
+    public string? VacationPayrollCode { get; set; }
+
+    /// <summary>
+    /// Payroll-system code (lønart) used for sick absence.
+    /// </summary>
+    [MaxLength(64)]
+    public string? SickPayrollCode { get; set; }
+
+    /// <summary>
+    /// Payroll-system code (lønart) used for other absence.
+    /// </summary>
+    [MaxLength(64)]
+    public string? OtherAbsencePayrollCode { get; set; }
 }
